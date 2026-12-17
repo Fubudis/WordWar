@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crate</title>
+<style>
+:root{--bg:#fbfaf6;--card:#fff;--ink:#0d0d0d;--mute:#666;--art:#ececec;--tab:#fbe64d;--tabink:#0d0d0d}
+:root[data-theme=dark]{--bg:#141414;--card:#202020;--ink:#eee;--mute:#aaa;--art:#2b2b2b;--tab:#e8d33c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 ui-monospace,"SF Mono",Menlo,monospace;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--card);border-bottom:2px solid var(--ink)}
+h1{font-size:22px;margin-right:auto}
+.pill{display:flex;border:1.5px solid #8888;border-radius:30px;padding:2px}
+.pill button{width:40px;height:36px;border-radius:30px;display:grid;place-items:center}
+.pill [aria-pressed=true]{background:var(--ink);color:var(--card)}
+header>button{width:36px;height:36px;display:grid;place-items:center}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#q{display:none;width:100%;padding:10px 18px;background:var(--card);border-bottom:2px solid var(--ink);cursor:text}
+#az{display:flex;overflow-x:auto;background:var(--card);border-bottom:3px solid var(--ink);padding:0 12px;flex:none;scrollbar-width:none}
+#az button{flex:1 0 30px;height:46px}
+#az button:disabled{opacity:.25;cursor:default}
+#az [aria-current=true]{background:var(--tab);color:var(--tabink);font-weight:700}
+main{flex:1;position:relative;overflow:hidden;min-height:0}
+#stage{position:absolute;inset:0;max-width:640px;margin:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.card{position:absolute;top:0;left:22px;right:22px;height:100%;transition:transform .32s ease,left .32s,right .32s,opacity .32s;cursor:pointer}
+.body{position:absolute;inset:0;background:var(--card);border:1.5px solid var(--ink);border-radius:5px;box-shadow:5px 4px 0 var(--ink);overflow:hidden}
+.tab{position:absolute;left:0;bottom:100%;margin-bottom:-2px;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--tab);color:var(--tabink);border:1.5px solid var(--ink);border-bottom:0;border-radius:9px 9px 0 0;box-shadow:4px 0 0 var(--ink);padding:8px 16px;font-weight:700}
+.tab small{font-weight:400}
+.edges{height:100%;margin-top:14px;background:repeating-linear-gradient(#8888 0 2px,transparent 2px 5px) top/100% calc(var(--n)*5px) no-repeat}
+.head{padding:9px 14px;border-bottom:1.5px solid #8886;text-transform:uppercase;letter-spacing:.14em;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art{background:var(--art);padding:18px;display:flex;justify-content:center}
+.sleeve{width:min(100%,32vh);aspect-ratio:1;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;font-family:Georgia,serif}
+.sleeve b{font-size:24px;line-height:1.1}
+.meta{padding:12px 14px;color:var(--mute)}
+.intro{padding:24px}.intro p{margin-bottom:14px}.intro .mute{color:var(--mute)}
+#crumbs{position:absolute;left:36px;right:20px;bottom:0;display:flex;align-items:flex-end;gap:12px;z-index:2000}
+#crumbs .tab{position:static;margin:0;cursor:pointer;flex:none}
+#crumbs .tab+.tab{flex:0 1 auto;min-width:0}
+footer{display:flex;align-items:center;gap:14px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:var(--card);border-top:1.5px solid #8886;flex:none}
+#name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}
+footer button{width:52px;height:48px;border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);flex:none}
+footer button:disabled{opacity:.4}
+#list{position:absolute;inset:0;overflow:auto;padding:8px 18px 30px}
+#list h2{font-size:15px;margin:18px 0 6px;display:inline-block;background:var(--tab);color:var(--tabink);padding:4px 12px}
+#list button{display:block;width:100%;max-width:640px;text-align:left;padding:10px 0;border-bottom:1px solid #8885}
+#list span{color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Crate</h1>
+  <div class="pill">
+    <button id="vBox" aria-label="Box view"><svg viewBox="0 0 24 24"><path d="M7 4h10M5 8h14M4 12h16v8H4zM9 16h6"/></svg></button>
+    <button id="vList" aria-label="List view"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h0M4 12h0M4 18h0"/></svg></button>
+  </div>
+  <button id="theme" aria-label="Dark mode"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg></button>
+  <button id="find" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+</header>
+<input id="q" type="search" placeholder="Search artist, album, year…" aria-label="Search">
+<nav id="az" aria-label="Letters"></nav>
+<main>
+  <div id="stage"><div id="crumbs"></div></div>
+  <div id="list" hidden></div>
+</main>
+<footer><div id="name"></div><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></footer>
+<script src="albums.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const key=s=>plain(s.replace(/^The /,''));
+const letterOf=s=>{const c=key(s)[0].toUpperCase();return /[A-Z]/.test(c)?c:'#'};
+
+const folders=[...ARTISTS].sort((a,b)=>key(a[0]).localeCompare(key(b[0]))).map(([artist,list],f)=>({f,artist,letter:letterOf(artist),list}));
+const albums=[];
+folders.forEach(d=>{d.first=albums.length+1;d.list.forEach(([title,year,genre,format])=>albums.push({n:albums.length+1,d,title,year,genre,format}))});
+// position 0 is the cover card, 1..albums.length are records
+let pos=0,view='box';
+
+const sleeve=a=>{const h=a.n*67%360;return `<div class="sleeve" style="background:linear-gradient(${a.n*47%360}deg,hsl(${h} 55% 24%),hsl(${(h+50)%360} 60% 42%))"><span>${esc(a.d.artist)}</span><b>${esc(a.title)}</b><span>${a.year}</span></div>`};
+function card(html,data){
+  const el=document.createElement('div');el.className='card';el.innerHTML=html;Object.assign(el.dataset,data);
+  $('#stage').append(el);return el;
+}
+const cover=card(`<div class="tab">Crate</div><div class="body intro"><p>A sample record collection.<br>Tap a tab or swipe to start digging.</p><p class="mute">${folders.length} artists • ${albums.length} albums</p><p class="mute">Sleeves are placeholders, not real cover art.</p></div>`,{go:1});
+const dividers={},tabs=[],records=[];
+folders.forEach(d=>{
+  dividers[d.letter]??=card(`<div class="tab">${d.letter}</div><div class="body"></div>`,{go:d.first});
+  tabs[d.f]=card(`<div class="tab">${esc(d.artist)} <small>▼ ${d.list.length}</small></div><div class="body"><div class="edges" style="--n:${d.list.length}"></div></div>`,{go:d.first});
+});
+albums.forEach(a=>records[a.n]=card(`<div class="body"><div class="head">${esc(a.d.artist)}: ${esc(a.title)}</div><div class="art">${sleeve(a)}</div><div class="meta">${a.year} • ${esc(a.genre)} • ${esc(a.format)}</div></div>`,{go:a.n}));
+
+// Front-to-back order of everything still ahead. Only the folder you are in is opened up.
+function stack(){
+  const now=albums[pos-1],out=[];
+  if(!now)out.push([cover,0]);
+  else now.d.list.forEach((_,i)=>{const n=now.d.first+i;if(n>=pos)out.push([records[n],40])});
+  let letter=now?.d.letter;
+  folders.slice(now?now.d.f+1:0).forEach(d=>{
+    if(d.letter!==letter){letter=d.letter;out.push([dividers[letter],44])}
+    out.push([tabs[d.f],48]);
+  });
+  return out;
+}
+function layout(){
+  const h=$('#stage').clientHeight,front=Math.round(h*.56),visible=new Map();
+  let y=front;
+  stack().forEach(([el,gap],depth)=>{if(depth)y-=gap;visible.set(el,{y,depth})});
+  document.querySelectorAll('.card').forEach(el=>{
+    const v=visible.get(el);
+    // cards no longer in the stack have been flipped past (drop down) or are not open (wait behind)
+    const passed=!v&&(el===cover?pos>0:+el.dataset.go<=pos);
+    const top=v?v.y:passed?h+80:-90;
+    const inset=22+(v?Math.min(v.depth*4,40):40);
+    el.style.transform=`translateY(${top}px)`;
+    el.style.left=el.style.right=inset+'px';
+    el.style.zIndex=v?1000-v.depth:passed?1500:0;
+    const show=v&&v.y>-60;
+    el.style.opacity=show?1:0;el.style.visibility=show?'visible':'hidden';
+    el.style.transitionProperty='transform,left,right,opacity,visibility';
+  });
+  const a=albums[pos-1];
+  $('#crumbs').innerHTML=a?`<button class="tab" data-go="${folders.find(d=>d.letter===a.d.letter).first}">${a.d.letter}</button><button class="tab" data-go="${a.d.first}">${esc(a.d.artist)}</button>`:'';
+  $('#name').textContent=a?`${a.d.artist} · ${a.title}`:'';
+  $('#prev').disabled=pos===0;$('#next').disabled=pos===albums.length;
+  document.querySelectorAll('#az button').forEach(b=>b.setAttribute('aria-current',!!a&&b.textContent===a.d.letter));
+  $('#az [aria-current=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+const go=n=>{pos=Math.max(0,Math.min(albums.length,n));layout()};
+
+function list(){
+  const q=plain($('#q').value.trim());
+  const hits=albums.filter(a=>plain([a.d.artist,a.title,a.year,a.genre,a.format].join(' ')).includes(q));
+  $('#list').innerHTML=folders.map(d=>{const m=hits.filter(a=>a.d===d);return m.length?`<div><h2>${esc(d.artist)}</h2>${m.map(a=>`<button data-go="${a.n}">${esc(a.title)} <span>${a.year} • ${a.format}</span></button>`).join('')}</div>`:''}).join('')||'<p>No albums match.</p>';
+}
+function setView(v){
+  view=v;const box=v==='box';
+  $('#stage').hidden=!box;$('#list').hidden=box;$('footer').hidden=!box;
+  $('#vBox').setAttribute('aria-pressed',box);$('#vList').setAttribute('aria-pressed',!box);
+  if(box){$('#q').style.display='none';$('#q').value='';layout()}else list();
+}
+const search=()=>{setView('list');$('#q').style.display='block';$('#q').focus()};
+$('#vBox').onclick=()=>setView('box');
+$('#vList').onclick=()=>setView('list');
+$('#find').onclick=search;
+$('#q').oninput=list;
+$('#prev').onclick=()=>go(pos-1);
+$('#next').onclick=()=>go(pos+1);
+$('#list').onclick=e=>{const t=e.target.closest('[data-go]');if(t){setView('box');go(+t.dataset.go)}};
+$('#az').innerHTML=['#',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>`<button ${folders.some(d=>d.letter===l)?'':'disabled'}>${l}</button>`).join('');
+$('#az').onclick=e=>{const d=folders.find(d=>d.letter===e.target.textContent);if(d){setView('box');go(d.first)}};
+
+// Swipe: drag down to flip forward, up to go back. A long drag flips several.
+let drag=null,swiped=false;
+$('#stage').addEventListener('pointerdown',e=>{drag={y:e.clientY};swiped=false});
+addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const steps=Math.trunc((e.clientY-drag.y)/45);
+  if(steps){swiped=true;drag.y+=steps*45;go(pos+steps)}
+});
+addEventListener('pointerup',()=>drag=null);
+addEventListener('pointercancel',()=>drag=null);
+$('#stage').addEventListener('click',e=>{
+  if(swiped){swiped=false;return}
+  const t=e.target.closest('[data-go]');
+  if(t)go(+t.dataset.go);
+});
+let wheel=0;
+$('#stage').addEventListener('wheel',e=>{e.preventDefault();wheel+=e.deltaY;if(Math.abs(wheel)>50){go(pos+Math.sign(wheel));wheel=0}},{passive:false});
+addEventListener('keydown',e=>{
+  if(e.target===$('#q')){if(e.key==='Escape')setView('box');return}
+  if(e.key==='/'){e.preventDefault();search()}
+  if(view!=='box')return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();go(pos+1)}
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();go(pos-1)}
+});
+const theme=t=>document.documentElement.dataset.theme=t;
+theme(store.get('crate-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('#theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';theme(t);store.set('crate-theme',t)};
+new ResizeObserver(()=>view==='box'&&layout()).observe($('main'));
+setView('box');
+</script>
+</body>
+</html>
